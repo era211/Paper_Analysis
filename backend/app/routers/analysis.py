@@ -62,9 +62,11 @@ def analyze_paper(
 
 
 @router.get("/status")
-def get_ai_status():
-    ai_service = AIService()
+def get_ai_status(db: Session = Depends(get_db)):
+    ai_service = AIService(db=db)
+    provider_info = ai_service.get_current_provider()
     return {
         "available": ai_service.is_available(),
-        "model": ai_service.model if ai_service.is_available() else "Not configured"
+        "provider": provider_info,
+        "model": provider_info.get("default_model", "Not configured") if provider_info else "Not configured"
     }

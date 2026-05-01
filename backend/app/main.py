@@ -26,10 +26,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(papers.router, prefix="/papers", tags=["papers"])
-app.include_router(analysis.router, prefix="/analysis", tags=["analysis"])
-app.include_router(comparison.router, prefix="/comparison", tags=["comparison"])
-app.include_router(settings_router.router, prefix="/settings", tags=["settings"])
+app.include_router(papers.router, prefix="/api/papers", tags=["papers"])
+app.include_router(analysis.router, prefix="/api/analysis", tags=["analysis"])
+app.include_router(comparison.router, prefix="/api/comparison", tags=["comparison"])
+app.include_router(settings_router.router, prefix="/api/settings", tags=["settings"])
 
 
 @app.get("/")

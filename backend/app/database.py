@@ -12,6 +12,10 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
 
+from .models.paper import Paper, PaperSummary, PaperAnalysis
+from .models.comparison import ComparisonResult, ComparisonItem
+from .models.settings import LLMProvider
+
 
 def get_db():
     db = SessionLocal()
