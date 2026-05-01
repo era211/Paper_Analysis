@@ -30,6 +30,11 @@ const routes = [
     path: '/comparison/:id',
     name: 'ComparisonDetail',
     component: () => import('@/views/ComparisonDetail.vue')
+  },
+  {
+    path: '/settings',
+    name: 'Settings',
+    component: () => import('@/views/Settings.vue')
   }
 ]
 

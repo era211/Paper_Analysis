@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from .config import settings
 from .database import init_db
-from .routers import papers, analysis, comparison
+from .routers import papers, analysis, comparison, settings as settings_router
 
 
 @asynccontextmanager
@@ -26,9 +26,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(papers.router, prefix="/api/papers", tags=["papers"])
-app.include_router(analysis.router, prefix="/api/analysis", tags=["analysis"])
-app.include_router(comparison.router, prefix="/api/comparison", tags=["comparison"])
+app.include_router(papers.router, prefix="/papers", tags=["papers"])
+app.include_router(analysis.router, prefix="/analysis", tags=["analysis"])
+app.include_router(comparison.router, prefix="/comparison", tags=["comparison"])
+app.include_router(settings_router.router, prefix="/settings", tags=["settings"])
 
 
 @app.get("/")

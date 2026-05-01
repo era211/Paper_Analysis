@@ -2,35 +2,82 @@ import os
 import json
 from typing import Optional, Dict, Any, List
 from openai import OpenAI, AsyncOpenAI
+from sqlalchemy.orm import Session
 from ..config import settings
+from ..models.settings import LLMProvider
+from ..services.settings_service import SettingsService
 
 
 class AIService:
-    def __init__(self):
-        self.api_key = settings.openai_api_key
-        self.model = settings.openai_model
-        self.temperature = settings.openai_temperature
-        self.max_tokens = settings.openai_max_tokens
+    def __init__(self, db: Optional[Session] = None):
+        self.db = db
+        self._client = None
+        self._async_client = None
+        self._provider = None
+        self._temperature = settings.openai_temperature
+        self._max_tokens = settings.openai_max_tokens
 
-        if self.api_key:
-            self.client = OpenAI(api_key=self.api_key)
-            self.async_client = AsyncOpenAI(api_key=self.api_key)
-        else:
-            self.client = None
-            self.async_client = None
+        self._initialize_client()
+
+    def _initialize_client(self):
+        if self.db:
+            settings_service = SettingsService(self.db)
+            settings_service.init_default_providers()
+            default_provider = settings_service.get_default_provider()
+
+            if default_provider and default_provider.api_key:
+                self._provider = default_provider
+                self._setup_client_from_provider(default_provider)
+                return
+
+        if settings.openai_api_key:
+            self._provider = type('Provider', (), {
+                'name': 'openai',
+                'display_name': 'OpenAI',
+                'base_url': 'https://api.openai.com/v1',
+                'api_key': settings.openai_api_key,
+                'default_model': settings.openai_model
+            })()
+            self._setup_client_from_provider(self._provider)
+            return
+
+        self._client = None
+        self._async_client = None
+
+    def _setup_client_from_provider(self, provider: LLMProvider):
+        client_kwargs = {
+            "base_url": provider.base_url,
+            "api_key": provider.api_key or "dummy-key",
+        }
+
+        self._client = OpenAI(**client_kwargs)
+        self._async_client = AsyncOpenAI(**client_kwargs)
 
     def is_available(self) -> bool:
-        return self.api_key is not None and len(self.api_key) > 0
+        return self._client is not None and self._provider is not None
+
+    def get_current_provider(self) -> Optional[Dict[str, Any]]:
+        if not self._provider:
+            return None
+        return {
+            "name": self._provider.name,
+            "display_name": self._provider.display_name,
+            "base_url": self._provider.base_url,
+            "default_model": self._provider.default_model,
+            "has_api_key": bool(self._provider.api_key)
+        }
 
     def _create_completion(self, messages: List[Dict[str, str]], **kwargs) -> str:
         if not self.is_available():
-            raise ValueError("OpenAI API key is not configured")
+            raise ValueError("AI service is not configured. Please configure an LLM provider in settings.")
 
-        response = self.client.chat.completions.create(
-            model=kwargs.get("model", self.model),
+        model = kwargs.get("model", self._provider.default_model)
+
+        response = self._client.chat.completions.create(
+            model=model,
             messages=messages,
-            temperature=kwargs.get("temperature", self.temperature),
-            max_tokens=kwargs.get("max_tokens", self.max_tokens),
+            temperature=kwargs.get("temperature", self._temperature),
+            max_tokens=kwargs.get("max_tokens", self._max_tokens),
             response_format=kwargs.get("response_format", None)
         )
 
@@ -38,13 +85,15 @@ class AIService:
 
     async def _create_completion_async(self, messages: List[Dict[str, str]], **kwargs) -> str:
         if not self.is_available():
-            raise ValueError("OpenAI API key is not configured")
+            raise ValueError("AI service is not configured. Please configure an LLM provider in settings.")
 
-        response = await self.async_client.chat.completions.create(
-            model=kwargs.get("model", self.model),
+        model = kwargs.get("model", self._provider.default_model)
+
+        response = await self._async_client.chat.completions.create(
+            model=model,
             messages=messages,
-            temperature=kwargs.get("temperature", self.temperature),
-            max_tokens=kwargs.get("max_tokens", self.max_tokens),
+            temperature=kwargs.get("temperature", self._temperature),
+            max_tokens=kwargs.get("max_tokens", self._max_tokens),
             response_format=kwargs.get("response_format", None)
         )
 

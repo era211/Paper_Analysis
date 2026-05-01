@@ -29,6 +29,10 @@
               <el-icon><Share /></el-icon>
               <span>对比分析</span>
             </el-menu-item>
+            <el-menu-item index="/settings">
+              <el-icon><Setting /></el-icon>
+              <span>系统设置</span>
+            </el-menu-item>
           </el-menu>
         </div>
       </el-header>

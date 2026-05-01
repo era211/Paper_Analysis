@@ -14,7 +14,7 @@ class PaperService:
     def __init__(self, db: Session, pdf_parser: Optional[PDFParser] = None, ai_service: Optional[AIService] = None):
         self.db = db
         self.pdf_parser = pdf_parser or PDFParser()
-        self.ai_service = ai_service or AIService()
+        self.ai_service = ai_service or AIService(db=db)
 
     async def upload_paper(self, file: UploadFile) -> Paper:
         upload_dir = settings.upload_dir

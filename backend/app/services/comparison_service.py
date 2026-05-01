@@ -9,7 +9,7 @@ from .ai_service import AIService
 class ComparisonService:
     def __init__(self, db: Session, ai_service: Optional[AIService] = None):
         self.db = db
-        self.ai_service = ai_service or AIService()
+        self.ai_service = ai_service or AIService(db=db)
 
     def compare_papers(self, paper_ids: List[int], comparison_type: str = "comprehensive") -> ComparisonResult:
         if not paper_ids or len(paper_ids) < 2:

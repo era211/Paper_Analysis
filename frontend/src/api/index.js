@@ -89,4 +89,32 @@ export const analysisApi = {
   getStatus: () => api.get('/analysis/status')
 }
 
+export const settingsApi = {
+  getProviders: (includeInactive = false) => api.get('/settings/providers', {
+    params: { include_inactive: includeInactive }
+  }),
+
+  getProvider: (id) => api.get(`/settings/providers/${id}`),
+
+  getDefaultProvider: () => api.get('/settings/providers/default'),
+
+  createProvider: (data) => api.post('/settings/providers', data),
+
+  updateProvider: (id, data) => api.put(`/settings/providers/${id}`, data),
+
+  deleteProvider: (id) => api.delete(`/settings/providers/${id}`),
+
+  setDefaultProvider: (id) => api.put(`/settings/providers/${id}/set-default`),
+
+  testProvider: (baseUrl, apiKey, model) => api.post('/settings/providers/test', {
+    base_url: baseUrl,
+    api_key: apiKey,
+    model: model
+  }),
+
+  testExistingProvider: (id, testMessage) => api.post(`/settings/providers/${id}/test`, {
+    test_message: testMessage
+  })
+}
+
 export default api
